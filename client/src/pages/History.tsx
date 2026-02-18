@@ -59,7 +59,7 @@ export default function History() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {scans?.map((scan) => (
+                    {scans?.map((scan: any) => (
                       <TableRow key={scan.id} className="cursor-pointer hover:bg-white/5 border-white/5">
                         <TableCell className="font-mono text-xs text-muted-foreground">#{scan.id.toString().padStart(4, '0')}</TableCell>
                         <TableCell className="font-mono text-sm max-w-[300px] truncate" title={scan.url}>

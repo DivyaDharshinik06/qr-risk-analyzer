@@ -60,7 +60,7 @@ export function RiskCard({ score, level, confidence }: RiskCardProps) {
              <span>Safe</span>
              <span>Critical</span>
           </div>
-          <Progress value={score} className="h-3" indicatorClassName={getBgColor(score)} />
+          <Progress value={score} className="h-3" />
         </div>
       </CardContent>
     </Card>

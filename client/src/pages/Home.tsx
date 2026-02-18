@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Loader2, Search, QrCode, ArrowRight } from "lucide-react";
+import { Loader2, Search, QrCode, ArrowRight, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -164,7 +164,7 @@ export default function Home() {
                 </div>
 
                 <RiskCard 
-                  score={result.riskScore} 
+                  score={result?.riskScore ?? 0} 
                   level={parsedResult.riskSeverity || "Unknown"} 
                   confidence={parseInt(parsedResult.confidenceLevel?.replace('%', '') || "0")} 
                 />
