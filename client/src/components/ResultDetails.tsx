@@ -12,10 +12,12 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface AnalysisResult {
+  qrPayload: string;
   domainEntropy: string;
   brandLegitimacy: string;
   urlStructure: string;
   paymentRisk: string;
+  merchantVerification: string;
   attackScenario: string;
   defensiveAction: string;
 }
@@ -50,24 +52,24 @@ export function ResultDetails({ result }: { result: AnalysisResult }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-blue-500" />
-            Domain & Structure
+            <QrCode className="w-5 h-5 text-blue-500" />
+            QR & Domain
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex justify-between items-start pb-4 border-b border-border/50">
             <div className="space-y-1">
-              <p className="text-sm font-medium">Entropy Analysis</p>
-              <p className="text-xs text-muted-foreground">Randomness of characters in domain</p>
+              <p className="text-sm font-medium">QR Payload</p>
+              <p className="text-xs text-muted-foreground">Analysis of encoded data</p>
             </div>
-            <Badge variant="outline">{result.domainEntropy}</Badge>
+            <p className="text-sm text-right max-w-[50%]">{result.qrPayload}</p>
           </div>
           <div className="flex justify-between items-start">
             <div className="space-y-1">
-              <p className="text-sm font-medium">URL Anomalies</p>
-              <p className="text-xs text-muted-foreground">Obfuscation or redirection techniques</p>
+              <p className="text-sm font-medium">Domain Entropy</p>
+              <p className="text-xs text-muted-foreground">Randomness of characters</p>
             </div>
-            <p className="text-sm text-right max-w-[50%]">{result.urlStructure}</p>
+            <Badge variant="outline">{result.domainEntropy}</Badge>
           </div>
         </CardContent>
       </Card>
@@ -75,24 +77,49 @@ export function ResultDetails({ result }: { result: AnalysisResult }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-purple-500" />
-            Brand & Finance
+            <Code className="w-5 h-5 text-green-500" />
+            Structure & Merchant
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex justify-between items-start pb-4 border-b border-border/50">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">URL Structure</p>
+              <p className="text-xs text-muted-foreground">Anomaly detection</p>
+            </div>
+            <p className="text-sm text-right max-w-[50%]">{result.urlStructure}</p>
+          </div>
+          <div className="flex justify-between items-start">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">Merchant Verification</p>
+              <p className="text-xs text-muted-foreground">Ownership check</p>
+            </div>
+            <p className="text-sm text-right max-w-[50%]">{result.merchantVerification}</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="md:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-purple-500" />
+            Brand & Payment Risk
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex justify-between items-start p-3 bg-background/50 rounded border border-border">
             <div className="space-y-1">
               <p className="text-sm font-medium">Brand Legitimacy</p>
               <p className="text-xs text-muted-foreground">Impersonation detection</p>
             </div>
              <p className="text-sm text-right max-w-[50%]">{result.brandLegitimacy}</p>
           </div>
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start p-3 bg-background/50 rounded border border-border">
             <div className="space-y-1">
               <p className="text-sm font-medium">Payment Risk</p>
-              <p className="text-xs text-muted-foreground">Credential harvesting potential</p>
+              <p className="text-xs text-muted-foreground">Redirection estimation</p>
             </div>
-            <Badge variant={result.paymentRisk === "Low" ? "secondary" : "destructive"}>
+            <Badge variant={result.paymentRisk?.toLowerCase().includes("high") ? "destructive" : "secondary"}>
               {result.paymentRisk}
             </Badge>
           </div>

@@ -13,13 +13,21 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function Home() {
   const [url, setUrl] = useState("");
+  const [qrData, setQrData] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [merchantName, setMerchantName] = useState("");
   const [score, setScore] = useState([0]);
   const analyze = useAnalyzeUrl();
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!url) return;
-    analyze.mutate({ url, preliminaryScore: score[0] });
+    analyze.mutate({ 
+      url: url || undefined, 
+      qrData: qrData || undefined,
+      upiId: upiId || undefined,
+      merchantName: merchantName || undefined,
+      preliminaryScore: score[0] 
+    });
   };
 
   const result = analyze.data;
@@ -39,7 +47,7 @@ export default function Home() {
               Threat Analysis Engine
             </h1>
             <p className="text-muted-foreground text-lg">
-              Analyze suspicious URLs and QR codes with advanced AI heuristics.
+              Analyze suspicious URLs, QR codes, and payment identifiers with advanced AI heuristics.
             </p>
           </div>
 
@@ -47,17 +55,61 @@ export default function Home() {
           <Card className="glass-card border-primary/10">
             <CardContent className="pt-6">
               <form onSubmit={handleAnalyze} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="url" className="text-base font-medium">Target URL</Label>
-                  <div className="relative">
-                    <Search className="absolute left-3 top-3.5 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      id="url"
-                      placeholder="https://example.com/suspicious-path"
-                      className="pl-10 h-12 text-lg font-mono bg-background/50 border-white/10 focus:border-primary/50 transition-colors"
-                      value={url}
-                      onChange={(e) => setUrl(e.target.value)}
-                    />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="url" className="text-sm font-medium">Target URL</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="url"
+                        placeholder="https://example.com/..."
+                        className="pl-9 bg-background/50 border-white/10"
+                        value={url}
+                        onChange={(e) => setUrl(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="qrData" className="text-sm font-medium">QR Payload / Raw Text</Label>
+                    <div className="relative">
+                      <QrCode className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="qrData"
+                        placeholder="Raw QR content..."
+                        className="pl-9 bg-background/50 border-white/10"
+                        value={qrData}
+                        onChange={(e) => setQrData(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="upiId" className="text-sm font-medium">UPI ID / Payment ID</Label>
+                    <div className="relative">
+                      <CreditCard className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="upiId"
+                        placeholder="merchant@upi"
+                        className="pl-9 bg-background/50 border-white/10"
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="merchantName" className="text-sm font-medium">Displayed Merchant Name</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="merchantName"
+                        placeholder="e.g. Amazon, Starbucks"
+                        className="pl-9 bg-background/50 border-white/10"
+                        value={merchantName}
+                        onChange={(e) => setMerchantName(e.target.value)}
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -73,15 +125,12 @@ export default function Home() {
                      step={1}
                      className="py-4"
                    />
-                   <p className="text-xs text-muted-foreground">
-                     Manually adjust base risk probability based on external firewall rules.
-                   </p>
                 </div>
 
                 <Button 
                   type="submit" 
                   disabled={analyze.isPending}
-                  className="w-full h-12 text-lg font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all"
+                  className="w-full h-12 text-lg font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20"
                 >
                   {analyze.isPending ? (
                     <>
@@ -116,17 +165,19 @@ export default function Home() {
 
                 <RiskCard 
                   score={result.riskScore} 
-                  level={parsedResult["3. Risk severity"] || "Unknown"} 
-                  confidence={parseInt(parsedResult["2. Confidence level"]?.replace('%', '') || "0")} 
+                  level={parsedResult.riskSeverity || "Unknown"} 
+                  confidence={parseInt(parsedResult.confidenceLevel?.replace('%', '') || "0")} 
                 />
 
                 <ResultDetails result={{
-                  domainEntropy: parsedResult["Domain entropy analysis"] || "N/A",
-                  brandLegitimacy: parsedResult["Brand legitimacy evaluation"] || "N/A",
-                  urlStructure: parsedResult["URL structure anomaly detection"] || "N/A",
-                  paymentRisk: parsedResult["Payment redirection risk estimation"] || "N/A",
-                  attackScenario: parsedResult["4. Attack scenario simulation"] || "None detected",
-                  defensiveAction: parsedResult["5. Defensive action"] || "Monitor traffic",
+                  qrPayload: parsedResult.analysis?.qrPayload || "N/A",
+                  domainEntropy: parsedResult.analysis?.domainEntropy || "N/A",
+                  brandLegitimacy: parsedResult.analysis?.brandLegitimacy || "N/A",
+                  urlStructure: parsedResult.analysis?.urlStructure || "N/A",
+                  paymentRisk: parsedResult.analysis?.paymentRisk || "N/A",
+                  merchantVerification: parsedResult.analysis?.merchantVerification || "N/A",
+                  attackScenario: parsedResult.attackScenario || "None detected",
+                  defensiveAction: parsedResult.defensiveAction || "Monitor traffic",
                 }} />
               </motion.div>
             )}

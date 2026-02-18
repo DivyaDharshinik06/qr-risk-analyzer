@@ -4,7 +4,10 @@ import { useToast } from "@/hooks/use-toast";
 
 // Types derived from schema
 type AnalyzeInput = {
-  url: string;
+  url?: string;
+  qrData?: string;
+  upiId?: string;
+  merchantName?: string;
   preliminaryScore?: number;
 };
 
@@ -56,7 +59,7 @@ export function useAnalyzeUrl() {
       queryClient.invalidateQueries({ queryKey: [api.scans.list.path] });
       toast({
         title: "Analysis Complete",
-        description: "The URL has been successfully evaluated.",
+        description: "The evaluation has been successfully completed.",
       });
     },
     onError: (error: Error) => {
