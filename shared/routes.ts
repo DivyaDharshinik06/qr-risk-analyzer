@@ -20,7 +20,10 @@ export const api = {
       method: 'POST' as const,
       path: '/api/analyze' as const,
       input: z.object({
-        url: z.string().url("Invalid URL format"),
+        url: z.string().url("Invalid URL format").optional(),
+        qrData: z.string().optional(),
+        upiId: z.string().optional(),
+        merchantName: z.string().optional(),
         preliminaryScore: z.number().min(0).max(100).optional().default(0),
       }),
       responses: {

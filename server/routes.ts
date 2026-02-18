@@ -21,33 +21,39 @@ export async function registerRoutes(
   // Analyze endpoint
   app.post(api.scans.analyze.path, async (req, res) => {
     try {
-      const { url, preliminaryScore } = api.scans.analyze.input.parse(req.body);
+      const { url, qrData, upiId, merchantName, preliminaryScore } = api.scans.analyze.input.parse(req.body);
 
       const prompt = `
-        You are an AI fraud detection engine trained on QR-based phishing attacks.
-        Evaluate the URL below:
-        URL: ${url}
-        Preliminary rule risk score: ${preliminaryScore}
+        You are an advanced AI Fraud Detection Engine specialized in QR-based phishing and payment diversion attacks.
 
-        Perform:
-        - Domain entropy analysis (is it random-looking?)
-        - Brand legitimacy evaluation
-        - URL structure anomaly detection
-        - Payment redirection risk estimation
+        INPUT:
+        - QR Code Data: ${qrData || "N/A"}
+        - Extracted URL: ${url || "N/A"}
+        - Extracted UPI ID / Payment ID: ${upiId || "N/A"}
+        - Displayed Merchant Name: ${merchantName || "N/A"}
+        - Preliminary Rule-Based Risk Score: ${preliminaryScore}
+
+        Perform the following analysis:
+        1. QR Payload Analysis: Detect URLs, UPI IDs, redirects, shortened links, or obfuscation.
+        2. Domain Entropy Analysis: Evaluate domain randomness, typosquatting, suspicious TLDs.
+        3. Brand & Merchant Legitimacy: Verify domain/UPI ID matches official brand/merchant. Detect impersonation.
+        4. URL Structure Anomaly Detection: Detect IPs, suspicious params, base64 strings, unusual ports.
+        5. Payment Redirection Risk: Check for receiver mismatch or urgency manipulation.
+        6. Merchant Ownership Verification: Check payment receiver name consistency and QR tampering.
 
         Then determine:
-        1. Final classification
-        2. Confidence level
-        3. Risk severity (Low/Medium/High/Critical)
-        4. Attack scenario simulation
-        5. Defensive action
+        1. Final Classification (Legitimate, Suspicious, Phishing, Payment Diversion, Merchant Impersonation)
+        2. Confidence Level (0-100%)
+        3. Risk Severity (Low, Medium, High, Critical)
+        4. Attack Scenario Simulation: How user could be exploited.
+        5. Defensive Action: Recommended mitigation steps.
 
         Respond in structured JSON format with the following keys:
         - classification (string)
         - confidenceLevel (string, e.g. "95%")
         - riskSeverity (string: Low, Medium, High, Critical)
-        - riskScore (number: 0-100, updated based on analysis)
-        - analysis (object with keys: domainEntropy, brandLegitimacy, urlStructure, paymentRisk)
+        - riskScore (number: 0-100)
+        - analysis (object with keys: qrPayload, domainEntropy, brandLegitimacy, urlStructure, paymentRisk, merchantVerification)
         - attackScenario (string)
         - defensiveAction (string)
       `;
@@ -60,10 +66,12 @@ export async function registerRoutes(
 
       const result = JSON.parse(response.choices[0]?.message?.content || "{}");
       
-      // Ensure result has necessary fields or provide defaults
       const scanData = {
         url,
-        riskScore: result.riskScore || preliminaryScore, // Use AI's updated score or fallback
+        qrData,
+        upiId,
+        merchantName,
+        riskScore: result.riskScore || preliminaryScore,
         result,
       };
 
